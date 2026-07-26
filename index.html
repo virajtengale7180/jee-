@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JEE Prep Studio Dashboard</title>
+  <!-- Chart.js for Graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* ==========================================================================
+       1. SYSTEM VARIABLES & GLASSMORPHISM THEME
+       ========================================================================== */
+    :root {
+      --accent-color: #0078d4;
+      --accent-glow: rgba(0, 120, 212, 0.4);
+      --bg-gradient-1: #0f172a;
+      --bg-gradient-2: #1e1b4b;
+      --bg-gradient-3: #111827;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --card-hover-border: rgba(255, 255, 255, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --blur-amount: 16px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+      --shadow-main: 0 20px 40px rgba(0, 0, 0, 0.4);
+      --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3));
+      background-size: 400% 400%;
+      animation: gradientBG 20s ease infinite;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+    /* Glass Cards & Resizable CSS */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(var(--blur-amount));
+      -webkit-backdrop-filter: blur(var(--blur-amount));
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-main);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      width: 100%;
+    }
+
+    .glass-card:hover {
+      border-color: var(--card-hover-border);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45), 0 0 15px var(--accent-glow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+    }
+
+    /* Buttons */
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      outline: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-icon {
+      padding: 4px;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+    }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* HEADER */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--card-border);
+    }
+
+    .header-branding {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-color), #a855f7);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* MAIN GRID (AUTO DENSE MASONRY) */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-auto-flow: dense;
+      gap: 20px;
+      min-height: 400px;
+      padding-bottom: 50px;
+    }
+
+    .grid-tile {
+      cursor: grab;
+      transition: transform 0.2s ease, opacity 0.2s ease, grid-column 0.3s ease, grid-row 0.3s ease;
+    }
+
+    .grid-tile.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-dim);
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+
+    /* Span utilities for widget sizes */
+    .span-col-1 { grid-column: span 1; }
+    .span-col-2 { grid-column: span 2; }
+    .span-col-3 { grid-column: span 3; }
+
+    @media (max-width: 768px) {
+      .span-col-2, .span-col-3 { grid-column: span 1; }
+    }
+
+    /* ORIGINAL CLEAN DIGITAL CLOCK */
+    .original-clock-display {
+      font-size: 3.2rem;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      text-shadow: 0 0 20px var(--accent-glow);
+      margin: 10px 0;
+      letter-spacing: 2px;
+    }
+
+    .clock-date-sub {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* COUNTDOWN */
+    .countdown-timer-display {
+      display: flex;
+      justify-content: space-around;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .cd-unit {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      min-width: 60px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .cd-num {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-color);
+    }
+
+    .cd-label {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* POMODORO */
+    .timer-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* QUOTE */
+    .quote-box {
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .quote-author {
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    /* SEPARATE CLEAN TO-DO LIST (GENERAL) */
+    .todo-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .todo-list {
+      list-style: none;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 200px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .todo-item.completed span {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    .todo-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* TEST MARKS TRACKER */
+    .test-marks-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .test-history-list {
+      list-style: none;
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .test-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    /* SIDEBAR (SLIDE-OVER DRAWER) */
+    .sidebar-drawer {
+      position: fixed;
+      top: 0;
+      right: -460px;
+      width: 440px;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(25px);
+      border-left: 1px solid var(--card-border);
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+      z-index: 999;
+      transition: var(--transition-smooth);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-drawer.open {
+      right: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-dropzone {
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* CALCULATOR */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-screen {
+      grid-column: span 4;
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      font-size: 1.5rem;
+      text-align: right;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 6px;
+      min-height: 48px;
+      word-break: break-all;
+    }
+
+    .calc-btn {
+      padding: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+    }
+
+    /* CALENDAR WIDGET WITH DEDICATED TASKS */
+    .calendar-days-header, .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .calendar-days-header { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 6px; }
+
+    .cal-day {
+      padding: 6px 2px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cal-day:hover:not(.empty) { background: rgba(255,255,255,0.15); }
+    .cal-day.today { background: var(--accent-color); color: white; font-weight: bold; }
+    .cal-day.selected { border: 2px solid #ffffff; }
+    .cal-day-dot {
+      width: 4px;
+      height: 4px;
+      background: #38bdf8;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 3px;
+    }
+
+    /* CALENDAR TASK PANEL (INSIDE CALENDAR WIDGET) */
+    .calendar-events-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cal-task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .cal-task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.25);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .cal-task-item.completed span {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition-smooth);
+    }
+
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+    .modal-content {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--card-hover-border);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-branding">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+          <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 style="font-size: 1.15rem; font-weight: 600;">JEE Prep Studio</h1>
+        <p style="font-size: 0.75rem; color: var(--text-muted);" id="header-greeting">Welcome back</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Battery Status -->
+      <div class="status-badge" id="battery-status">
+        <div class="status-dot"></div>
+        <span id="battery-text">Battery: N/A</span>
+      </div>
+
+      <!-- Drawer Sidebar Toggle Button -->
+      <button class="btn btn-primary" onclick="toggleSidebar()" title="Open Side Drawer Tools">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+        </svg>
+        Sidebar Tools
+      </button>
+
+      <button class="btn btn-icon" title="Settings" onclick="toggleModal('modal-settings')">⚙️</button>
+    </div>
+  </header>
+
+  <!-- MAIN SCREEN DASHBOARD GRID -->
+  <main class="dashboard-grid" id="main-dashboard-grid">
+
+    <!-- TILE 1: ORIGINAL DIGITAL CLOCK -->
+    <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-clock">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="drag-handle">⋮⋮</span> Digital Clock
+        </h2>
+        <div>
+          <button class="btn btn-icon" onclick="moveWidgetLocation('tile-clock')" title="Move to Sidebar/Main">⇄</button>
+          <button class="btn btn-icon" onclick="toggleWidgetSize('tile-clock')" title="Resize Wide/Normal">⤢</button>
+        </div>
+      </div>
+      <div class="original-clock-display" id="original-clock">00:00:00 AM</div>
+      <div class="clock-date-sub" id="clock-date-sub">Sunday, Jul 26</div>
+    </div>
+
+    <!-- TILE 2: TARGET COUNTDOWN -->
+    <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-countdown">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="drag-handle">⋮⋮</span> Countdown Target
+        </h2>
+        <div>
+          <button class="btn btn-icon" onclick="moveWidgetLocation('tile-countdown')" title="Move to Sidebar/Main">⇄</button>
+          <button class="btn btn-icon" onclick="toggleWidgetSize('tile-countdown')" title="Resize Wide/Normal">⤢</button>
+          <button class="btn btn-icon" onclick="editCountdownTarget()" title="Set Target Date">✏️</button>
+        </div>
+      </div>
+      <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;" id="cd-title-display">JEE Main Target</div>
+      <div class="countdown-timer-display">
+        <div class="cd-unit"><div class="cd-num" id="cd-days">00</div><div class="cd-label">Days</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">Hours</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">Mins</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">Secs</div></div>
+      </div>
+    </div>
+
+    <!-- TILE 3: POMODORO FOCUS -->
+    <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-pomodoro">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="drag-handle">⋮⋮</span> Pomodoro Focus
+        </h2>
+        <div>
+          <button class="btn btn-icon" onclick="moveWidgetLocation('tile-pomodoro')" title="Move to Sidebar/Main">⇄</button>
+          <button class="btn btn-icon" onclick="toggleWidgetSize('tile-pomodoro')" title="Resize Wide/Normal">⤢</button>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:0.8rem; color:var(--text-muted);" id="pomo-mode">Focus Time</div>
+      <div class="timer-display" id="pomo-display">25:00</div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="pomo-start-btn" onclick="togglePomodoro()">Start</button>
+        <button class="btn" onclick="resetPomodoro()">Reset</button>
+        <button class="btn" onclick="switchPomoMode()">Switch</button>
+      </div>
+    </div>
+
+    <!-- TILE 4: DAILY INSPIRATION QUOTE -->
+    <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-quotes">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="drag-handle">⋮⋮</span> Daily Inspiration
+        </h2>
+        <div>
+          <button class="btn btn-icon" onclick="moveWidgetLocation('tile-quotes')" title="Move to Sidebar/Main">⇄</button>
+          <button class="btn btn-icon" onclick="toggleWidgetSize('tile-quotes')" title="Resize Wide/Normal">⤢</button>
+          <button class="btn btn-icon" onclick="nextQuote()" title="Next Quote">🔄</button>
+        </div>
+      </div>
+      <div class="quote-box" id="quote-text">"The secret of getting ahead is getting started."</div>
+      <div class="quote-author" id="quote-author">- Mark Twain</div>
+    </div>
+
+    <!-- TILE 5: INDEPENDENT STANDARD TO-DO LIST -->
+    <div class="glass-card grid-tile span-col-2" draggable="true" id="tile-todos">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="drag-handle">⋮⋮</span> Daily To-Do Tasks
+        </h2>
+        <div>
+          <button class="btn btn-icon" onclick="moveWidgetLocation('tile-todos')" title="Move to Sidebar/Main">⇄</button>
+          <button class="btn btn-icon" onclick="toggleWidgetSize('tile-todos')" title="Resize Wide/Normal">⤢</button>
+        </div>
+      </div>
+      <div class="todo-input-group">
+        <input type="text" id="todo-input" placeholder="Add a quick task..." onkeydown="if(event.key==='Enter') addTodo()">
+        <button class="btn btn-primary" onclick="addTodo()">Add Task</button>
+      </div>
+      <ul class="todo-list" id="todo-list"></ul>
+    </div>
+
+  </main>
+
+  <!-- SIDEBAR DRAWER -->
+  <aside class="sidebar-drawer" id="sidebar-drawer">
+    <div class="sidebar-header">
+      <h3 style="font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+        📁 Drawer Tools & Trackers
+      </h3>
+      <button class="btn btn-icon" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <div class="sidebar-dropzone" id="sidebar-dropzone">
+
+      <!-- TILE 6: TEST MARKS TRACKER -->
+      <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-testmarks">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="drag-handle">⋮⋮</span> 📊 Test Results Tracker
+          </h3>
+          <div>
+            <button class="btn btn-icon" onclick="moveWidgetLocation('tile-testmarks')" title="Move to Main/Sidebar">⇄</button>
+            <button class="btn btn-icon" onclick="toggleWidgetSize('tile-testmarks')" title="Resize Wide/Normal">⤢</button>
+          </div>
+        </div>
+        <div class="test-marks-form">
+          <input type="text" id="test-name" placeholder="Test Name (e.g. Mock #1)">
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="test-scored" placeholder="Scored">
+            <input type="number" id="test-total" placeholder="Total" value="300">
+          </div>
+          <button class="btn btn-primary" onclick="addTestResult()">Save Test Result</button>
+        </div>
+        <ul class="test-history-list" id="test-history-list"></ul>
+        <div style="height: 140px;">
+          <canvas id="testMarksChart"></canvas>
+        </div>
+      </div>
+
+      <!-- TILE 7: WEEKLY STUDY HOURS TRACKER -->
+      <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-studyhours">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="drag-handle">⋮⋮</span> ⏱️ Weekly Study Tracker
+          </h3>
+          <div>
+            <button class="btn btn-icon" onclick="moveWidgetLocation('tile-studyhours')" title="Move to Main/Sidebar">⇄</button>
+            <button class="btn btn-icon" onclick="toggleWidgetSize('tile-studyhours')" title="Resize Wide/Normal">⤢</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <select id="study-day-select">
+            <option value="0">Mon</option>
+            <option value="1">Tue</option>
+            <option value="2">Wed</option>
+            <option value="3">Thu</option>
+            <option value="4">Fri</option>
+            <option value="5">Sat</option>
+            <option value="6">Sun</option>
+          </select>
+          <input type="number" id="study-hours-input" placeholder="Hours" step="0.5">
+          <button class="btn btn-primary" onclick="logStudyHours()">Log</button>
+        </div>
+        <div style="height: 140px;">
+          <canvas id="studyHoursChart"></canvas>
+        </div>
+      </div>
+
+      <!-- TILE 8: CALCULATOR -->
+      <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-calc">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="drag-handle">⋮⋮</span> 🧮 Calculator
+          </h3>
+          <div>
+            <button class="btn btn-icon" onclick="moveWidgetLocation('tile-calc')" title="Move to Main/Sidebar">⇄</button>
+            <button class="btn btn-icon" onclick="clearCalc()">C</button>
+          </div>
+        </div>
+        <div class="calc-screen" id="calc-display">0</div>
+        <div class="calc-grid">
+          <button class="btn calc-btn" onclick="pressCalc('7')">7</button>
+          <button class="btn calc-btn" onclick="pressCalc('8')">8</button>
+          <button class="btn calc-btn" onclick="pressCalc('9')">9</button>
+          <button class="btn calc-btn btn-primary" onclick="pressCalc('/')">÷</button>
+          <button class="btn calc-btn" onclick="pressCalc('4')">4</button>
+          <button class="btn calc-btn" onclick="pressCalc('5')">5</button>
+          <button class="btn calc-btn" onclick="pressCalc('6')">6</button>
+          <button class="btn calc-btn btn-primary" onclick="pressCalc('*')">×</button>
+          <button class="btn calc-btn" onclick="pressCalc('1')">1</button>
+          <button class="btn calc-btn" onclick="pressCalc('2')">2</button>
+          <button class="btn calc-btn" onclick="pressCalc('3')">3</button>
+          <button class="btn calc-btn btn-primary" onclick="pressCalc('-')">-</button>
+          <button class="btn calc-btn" onclick="pressCalc('0')">0</button>
+          <button class="btn calc-btn" onclick="pressCalc('.')">.</button>
+          <button class="btn calc-btn btn-primary" onclick="evalCalc()">=</button>
+          <button class="btn calc-btn btn-primary" onclick="pressCalc('+')">+</button>
+        </div>
+      </div>
+
+      <!-- TILE 9: CALENDAR WIDGET WITH DEDICATED EVENT/TASK SYSTEM -->
+      <div class="glass-card grid-tile span-col-1" draggable="true" id="tile-calendar">
+        <div class="card-header">
+          <h3 class="card-title">
+            <span class="drag-handle">⋮⋮</span> 📅 Calendar Planner
+          </h3>
+          <div>
+            <button class="btn btn-icon" onclick="moveWidgetLocation('tile-calendar')" title="Move to Main/Sidebar">⇄</button>
+            <button class="btn btn-icon" onclick="changeMonth(-1)">&lt;</button>
+            <button class="btn btn-icon" onclick="changeMonth(1)">&gt;</button>
+          </div>
+        </div>
+        <div style="text-align:center; font-weight:600; margin-bottom:6px; font-size:0.9rem;" id="cal-month-year">Calendar</div>
+        <div class="calendar-days-header">
+          <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+
+        <!-- DEDICATED CALENDAR EVENT ASSIGNMENT PANEL -->
+        <div class="calendar-events-panel">
+          <div style="font-size:0.8rem; font-weight:600; margin-bottom:6px; color: var(--accent-color);" id="cal-selected-label">
+            Selected: Today
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="cal-task-input" placeholder="Assign task to selected date..." onkeydown="if(event.key==='Enter') addCalendarTask()">
+            <button class="btn btn-primary" style="padding:4px 10px;" onclick="addCalendarTask()">Assign</button>
+          </div>
+          <ul class="cal-task-list" id="cal-task-list"></ul>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-content">
+      <div class="card-header">
+        <h3>Dashboard Settings</h3>
+        <button class="btn btn-icon" onclick="toggleModal('modal-settings')">✕</button>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Customize theme color or reset saved layout:</p>
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="btn" style="background:#0078d4;" onclick="setAccent('#0078d4')">Blue</button>
+        <button class="btn" style="background:#8b5cf6;" onclick="setAccent('#8b5cf6')">Purple</button>
+        <button class="btn" style="background:#10b981;" onclick="setAccent('#10b981')">Emerald</button>
+        <button class="btn" style="background:#f59e0b;" onclick="setAccent('#f59e0b')">Amber</button>
+      </div>
+      <button class="btn btn-danger" onclick="resetData()">Reset All Saved Data</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT CODE LOGIC -->
+  <script>
+    /* ==========================================================================
+       STORAGE & STATE MANAGEMENT
+       ========================================================================== */
+    const STORAGE_KEY = 'jee_prep_studio_v9';
+    
+    // Format YYYY-MM-DD
+    const getTodayISO = () => new Date().toISOString().split('T')[0];
+
+    let state = {
+      accent: '#0078d4',
+      targetTitle: 'JEE Main Target',
+      targetDate: '2028-01-01T09:00',
+      activeCalendarDate: getTodayISO(), // Date currently selected inside calendar
+      mainTiles: ['tile-clock', 'tile-countdown', 'tile-pomodoro', 'tile-quotes', 'tile-todos'],
+      sidebarTiles: ['tile-testmarks', 'tile-studyhours', 'tile-calc', 'tile-calendar'],
+      tileSpans: {
+        'tile-clock': 'span-col-1',
+        'tile-countdown': 'span-col-1',
+        'tile-pomodoro': 'span-col-1',
+        'tile-quotes': 'span-col-1',
+        'tile-todos': 'span-col-2',
+        'tile-testmarks': 'span-col-1',
+        'tile-studyhours': 'span-col-1',
+        'tile-calc': 'span-col-1',
+        'tile-calendar': 'span-col-1'
+      },
+      tests: [
+        { name: 'Mock #1', scored: 180, total: 300 },
+        { name: 'Mock #2', scored: 215, total: 300 }
+      ],
+      studyHours: [4, 6, 5.5, 7, 6, 8, 5],
+      // SEPARATE STANDARD TO-DO TASKS
+      todos: [
+        { id: 1, text: 'Physics: Solve 30 PYQs on Mechanics', completed: false },
+        { id: 2, text: 'Chemistry: Review Organic Reactions', completed: true }
+      ],
+      // SEPARATE CALENDAR ASSIGNED TASKS: { dateISO: [{ id, text, completed }] }
+      calendarTasks: {
+        [getTodayISO()]: [
+          { id: 101, text: 'Maths Mock Test Analysis', completed: false }
+        ]
+      }
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { state = Object.assign(state, JSON.parse(saved)); } catch(e){}
+      }
+      applyTheme();
+      renderLayoutFromState();
+      renderAll();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleModal(id) {
+      document.getElementById(id).classList.toggle('active');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar-drawer').classList.toggle('open');
+    }
+
+    /* ==========================================================================
+       LAYOUT & SHIFTING
+       ========================================================================== */
+    function renderLayoutFromState() {
+      const mainGrid = document.getElementById('main-dashboard-grid');
+      const sideZone = document.getElementById('sidebar-dropzone');
+
+      state.mainTiles.forEach(id => {
+        const tile = document.getElementById(id);
+        if (tile) {
+          applySpanClass(tile, id);
+          mainGrid.appendChild(tile);
+        }
+      });
+
+      state.sidebarTiles.forEach(id => {
+        const tile = document.getElementById(id);
+        if (tile) {
+          applySpanClass(tile, id);
+          sideZone.appendChild(tile);
+        }
+      });
+    }
+
+    function applySpanClass(tile, id) {
+      tile.classList.remove('span-col-1', 'span-col-2', 'span-col-3');
+      const spanClass = state.tileSpans[id] || 'span-col-1';
+      tile.classList.add(spanClass);
+    }
+
+    function moveWidgetLocation(tileId) {
+      const tile = document.getElementById(tileId);
+      if (!tile) return;
+
+      const inMain = state.mainTiles.includes(tileId);
+      if (inMain) {
+        state.mainTiles = state.mainTiles.filter(id => id !== tileId);
+        state.sidebarTiles.push(tileId);
+      } else {
+        state.sidebarTiles = state.sidebarTiles.filter(id => id !== tileId);
+        state.mainTiles.push(tileId);
+      }
+
+      saveState();
+      renderLayoutFromState();
+      setTimeout(() => {
+        if (testChartInstance) testChartInstance.resize();
+        if (studyChartInstance) studyChartInstance.resize();
+      }, 300);
+    }
+
+    function toggleWidgetSize(tileId) {
+      const current = state.tileSpans[tileId] || 'span-col-1';
+      let next = 'span-col-1';
+      if (current === 'span-col-1') next = 'span-col-2';
+      else if (current === 'span-col-2') next = 'span-col-3';
+
+      state.tileSpans[tileId] = next;
+      saveState();
+
+      const tile = document.getElementById(tileId);
+      if (tile) applySpanClass(tile, tileId);
+
+      setTimeout(() => {
+        if (testChartInstance) testChartInstance.resize();
+        if (studyChartInstance) studyChartInstance.resize();
+      }, 300);
+    }
+
+    /* ==========================================================================
+       DRAG & DROP
+       ========================================================================== */
+    function initDragAndDrop() {
+      const tiles = document.querySelectorAll('.grid-tile');
+      const mainGrid = document.getElementById('main-dashboard-grid');
+      const sideZone = document.getElementById('sidebar-dropzone');
+
+      tiles.forEach(tile => {
+        tile.addEventListener('dragstart', () => tile.classList.add('dragging'));
+        tile.addEventListener('dragend', () => {
+          tile.classList.remove('dragging');
+          updateStateFromDOM();
+        });
+      });
+
+      [mainGrid, sideZone].forEach(container => {
+        container.addEventListener('dragover', e => {
+          e.preventDefault();
+          const dragging = document.querySelector('.dragging');
+          if (!dragging) return;
+          const afterElement = getDragAfterElement(container, e.clientY);
+          if (afterElement == null) container.appendChild(dragging);
+          else container.insertBefore(dragging, afterElement);
+        });
+      });
+    }
+
+    function getDragAfterElement(container, y) {
+      const draggableElements = [...container.querySelectorAll('.grid-tile:not(.dragging)')];
+      return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
+        else return closest;
+      }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function updateStateFromDOM() {
+      const mainTiles = [...document.querySelectorAll('#main-dashboard-grid > .grid-tile')].map(t => t.id);
+      const sidebarTiles = [...document.querySelectorAll('#sidebar-dropzone > .grid-tile')].map(t => t.id);
+
+      state.mainTiles = mainTiles;
+      state.sidebarTiles = sidebarTiles;
+      saveState();
+    }
+
+    /* ==========================================================================
+       1. ORIGINAL DIGITAL CLOCK
+       ========================================================================== */
+    function updateClock() {
+      const now = new Date();
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const secs = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      
+      hrs = hrs % 12;
+      hrs = hrs ? hrs : 12;
+      const formattedHrs = String(hrs).padStart(2, '0');
+
+      document.getElementById('original-clock').textContent = `${formattedHrs}:${mins}:${secs} ${ampm}`;
+
+      const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+      document.getElementById('clock-date-sub').textContent = now.toLocaleDateString(undefined, options);
+
+      const hourRaw = now.getHours();
+      let greet = hourRaw < 12 ? "Good Morning" : hourRaw < 18 ? "Good Afternoon" : "Good Evening";
+      document.getElementById('header-greeting').textContent = `${greet}, Aspirant`;
+    }
+    setInterval(updateClock, 1000);
+
+    /* ==========================================================================
+       2. COUNTDOWN
+       ========================================================================== */
+    function updateCountdown() {
+      document.getElementById('cd-title-display').textContent = state.targetTitle;
+      const target = new Date(state.targetDate).getTime();
+      const diff = target - new Date().getTime();
+
+      if (diff <= 0) {
+        ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id => document.getElementById(id).textContent = '00');
+        return;
+      }
+
+      document.getElementById('cd-days').textContent = String(Math.floor(diff / (1000*60*60*24))).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff % (1000*60*60*24)) / (1000*60*60))).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff % (1000*60*60)) / (1000*60))).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff % (1000*60)) / 1000)).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+
+    function editCountdownTarget() {
+      const title = prompt("Target Title:", state.targetTitle);
+      if (title) state.targetTitle = title;
+      const dateStr = prompt("Target Date (YYYY-MM-DDTHH:MM):", state.targetDate);
+      if (dateStr) state.targetDate = dateStr;
+      saveState();
+      updateCountdown();
+    }
+
+    /* ==========================================================================
+       3. POMODORO
+       ========================================================================== */
+    let pomoTime = 25 * 60, pomoTimer = null, isPomoWork = true;
+    function updatePomoDisplay() {
+      const m = String(Math.floor(pomoTime / 60)).padStart(2, '0');
+      const s = String(pomoTime % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${m}:${s}`;
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById('pomo-start-btn');
+      if (pomoTimer) {
+        clearInterval(pomoTimer); pomoTimer = null; btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        pomoTimer = setInterval(() => {
+          if (pomoTime > 0) { pomoTime--; updatePomoDisplay(); }
+          else { clearInterval(pomoTimer); pomoTimer = null; alert('Session complete!'); switchPomoMode(); }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+      document.getElementById('pomo-start-btn').textContent = 'Start';
+      pomoTime = isPomoWork ? 25 * 60 : 5 * 60;
+      updatePomoDisplay();
+    }
+
+    function switchPomoMode() {
+      isPomoWork = !isPomoWork;
+      document.getElementById('pomo-mode').textContent = isPomoWork ? 'Focus Time' : 'Break Time';
+      resetPomodoro();
+    }
+
+    /* ==========================================================================
+       4. SEPARATE STANDARD TO-DO LIST
+       ========================================================================== */
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      list.innerHTML = '';
+
+      if (state.todos.length === 0) {
+        list.innerHTML = `<li style="text-align:center; color:var(--text-dim); padding:15px; font-size:0.85rem;">No tasks added.</li>`;
+        return;
+      }
+
+      state.todos.forEach(t => {
+        const li = document.createElement('li');
+        li.className = `todo-item ${t.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+          <div class="todo-item-left">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id})">
+            <span>${escapeHtml(t.text)}</span>
+          </div>
+          <button class="btn btn-icon" style="padding:2px 6px; font-size:0.8rem;" onclick="deleteTodo(${t.id})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.todos.push({
+        id: Date.now(),
+        text: text,
+        completed: false
+      });
+
+      input.value = '';
+      saveState();
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const todo = state.todos.find(t => t.id === id);
+      if (todo) {
+        todo.completed = !todo.completed;
+        saveState();
+        renderTodos();
+      }
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter(t => t.id !== id);
+      saveState();
+      renderTodos();
+    }
+
+    /* ==========================================================================
+       5. CALENDAR WITH DEDICATED DATE-ASSIGNED TASKS
+       ========================================================================== */
+    let calDate = new Date();
+
+    function renderCalendar() {
+      const year = calDate.getFullYear(), month = calDate.getMonth();
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      document.getElementById('cal-month-year').textContent = `${monthNames[month]} ${year}`;
+      const calGrid = document.getElementById('calendar-grid');
+      calGrid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const days = new Date(year, month + 1, 0).getDate();
+      const todayStr = getTodayISO();
+
+      for (let i = 0; i < firstDay; i++) {
+        const d = document.createElement('div'); d.className = 'cal-day empty'; calGrid.appendChild(d);
+      }
+
+      for (let day = 1; day <= days; day++) {
+        const d = document.createElement('div');
+        d.className = 'cal-day';
+        d.textContent = day;
+
+        const mStr = String(month + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const currentDateStr = `${year}-${mStr}-${dStr}`;
+
+        if (currentDateStr === todayStr) d.classList.add('today');
+        if (state.activeCalendarDate === currentDateStr) d.classList.add('selected');
+
+        // Check if calendar tasks exist for this date
+        const dateTasks = state.calendarTasks[currentDateStr];
+        if (dateTasks && dateTasks.length > 0) {
+          const dot = document.createElement('div');
+          dot.className = 'cal-day-dot';
+          d.appendChild(dot);
+        }
+
+        d.onclick = () => selectCalendarDay(currentDateStr);
+        calGrid.appendChild(d);
+      }
+
+      renderCalendarTasksPanel();
+    }
+
+    function selectCalendarDay(dateISO) {
+      state.activeCalendarDate = dateISO;
+      saveState();
+      renderCalendar();
+    }
+
+    function changeMonth(delta) { 
+      calDate.setMonth(calDate.getMonth() + delta); 
+      renderCalendar(); 
+    }
+
+    function renderCalendarTasksPanel() {
+      const activeDate = state.activeCalendarDate || getTodayISO();
+      document.getElementById('cal-selected-label').textContent = `Tasks for: ${activeDate}`;
+      
+      const list = document.getElementById('cal-task-list');
+      list.innerHTML = '';
+
+      const tasks = state.calendarTasks[activeDate] || [];
+      if (tasks.length === 0) {
+        list.innerHTML = `<li style="text-align:center; color:var(--text-dim); padding:6px; font-size:0.75rem;">No tasks assigned for this date.</li>`;
+        return;
+      }
+
+      tasks.forEach(t => {
+        const li = document.createElement('li');
+        li.className = `cal-task-item ${t.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleCalendarTask(${t.id})">
+            <span>${escapeHtml(t.text)}</span>
+          </div>
+          <button class="btn btn-icon" style="padding:2px 4px; font-size:0.7rem; width:22px; height:22px;" onclick="deleteCalendarTask(${t.id})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addCalendarTask() {
+      const input = document.getElementById('cal-task-input');
+      const text = input.value.trim();
+      const activeDate = state.activeCalendarDate || getTodayISO();
+
+      if (!text) return;
+
+      if (!state.calendarTasks[activeDate]) {
+        state.calendarTasks[activeDate] = [];
+      }
+
+      state.calendarTasks[activeDate].push({
+        id: Date.now(),
+        text: text,
+        completed: false
+      });
+
+      input.value = '';
+      saveState();
+      renderCalendar();
+    }
+
+    function toggleCalendarTask(id) {
+      const activeDate = state.activeCalendarDate || getTodayISO();
+      const tasks = state.calendarTasks[activeDate];
+      if (tasks) {
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+          task.completed = !task.completed;
+          saveState();
+          renderCalendar();
+        }
+      }
+    }
+
+    function deleteCalendarTask(id) {
+      const activeDate = state.activeCalendarDate || getTodayISO();
+      if (state.calendarTasks[activeDate]) {
+        state.calendarTasks[activeDate] = state.calendarTasks[activeDate].filter(t => t.id !== id);
+        saveState();
+        renderCalendar();
+      }
+    }
+
+    /* ==========================================================================
+       6. TEST MARKS TRACKER & CHART
+       ========================================================================== */
+    let testChartInstance = null;
+
+    function renderTestMarks() {
+      const list = document.getElementById('test-history-list');
+      list.innerHTML = '';
+      state.tests.forEach((t, index) => {
+        const pct = Math.round((t.scored / t.total) * 100);
+        const li = document.createElement('li');
+        li.className = 'test-item';
+        li.innerHTML = `
+          <span><strong>${t.name}</strong>: ${t.scored}/${t.total} (${pct}%)</span>
+          <button class="btn btn-icon" style="padding:2px 4px; font-size:0.7rem;" onclick="deleteTest(${index})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+
+      renderTestChart();
+    }
+
+    function addTestResult() {
+      const name = document.getElementById('test-name').value.trim();
+      const scored = parseFloat(document.getElementById('test-scored').value);
+      const total = parseFloat(document.getElementById('test-total').value) || 300;
+
+      if (!name || isNaN(scored)) return alert('Please enter valid test details!');
+
+      state.tests.push({ name, scored, total });
+      document.getElementById('test-name').value = '';
+      document.getElementById('test-scored').value = '';
+      saveState();
+      renderTestMarks();
+    }
+
+    function deleteTest(index) {
+      state.tests.splice(index, 1);
+      saveState();
+      renderTestMarks();
+    }
+
+    function renderTestChart() {
+      const ctx = document.getElementById('testMarksChart').getContext('2d');
+      if (testChartInstance) testChartInstance.destroy();
+
+      const labels = state.tests.map(t => t.name);
+      const data = state.tests.map(t => Math.round((t.scored / t.total) * 100));
+
+      testChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Score %',
+            data: data,
+            borderColor: state.accent || '#0078d4',
+            backgroundColor: 'rgba(0, 120, 212, 0.2)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    /* ==========================================================================
+       7. WEEKLY STUDY HOURS TRACKER
+       ========================================================================== */
+    let studyChartInstance = null;
+
+    function logStudyHours() {
+      const dayIdx = parseInt(document.getElementById('study-day-select').value);
+      const hours = parseFloat(document.getElementById('study-hours-input').value);
+      if (isNaN(hours)) return;
+
+      state.studyHours[dayIdx] = hours;
+      saveState();
+      renderStudyChart();
+    }
+
+    function renderStudyChart() {
+      const ctx = document.getElementById('studyHoursChart').getContext('2d');
+      if (studyChartInstance) studyChartInstance.destroy();
+
+      studyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Hours',
+            data: state.studyHours,
+            backgroundColor: state.accent || '#0078d4',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    /* ==========================================================================
+       8. CALCULATOR
+       ========================================================================== */
+    let calcExpr = '';
+    function pressCalc(val) {
+      if (calcExpr === '0') calcExpr = '';
+      calcExpr += val;
+      document.getElementById('calc-display').textContent = calcExpr;
+    }
+    function clearCalc() {
+      calcExpr = '';
+      document.getElementById('calc-display').textContent = '0';
+    }
+    function evalCalc() {
+      try {
+        calcExpr = String(eval(calcExpr));
+        document.getElementById('calc-display').textContent = calcExpr;
+      } catch (e) {
+        document.getElementById('calc-display').textContent = 'Error';
+        calcExpr = '';
+      }
+    }
+
+    /* ==========================================================================
+       9. QUOTES & THEME
+       ========================================================================== */
+    const quotes = [
+      { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+      { text: "Quality is not an act, it is a habit.", author: "Aristotle" }
+    ];
+    let qIdx = 0;
+    function nextQuote() {
+      qIdx = (qIdx + 1) % quotes.length;
+      document.getElementById('quote-text').textContent = `"${quotes[qIdx].text}"`;
+      document.getElementById('quote-author').textContent = `- ${quotes[qIdx].author}`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function setAccent(color) {
+      state.accent = color; saveState(); applyTheme(); renderTestChart(); renderStudyChart();
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty('--accent-color', state.accent || '#0078d4');
+      document.documentElement.style.setProperty('--accent-glow', (state.accent || '#0078d4') + '66');
+    }
+
+    function resetData() {
+      if (confirm('Reset all saved test marks and dashboard layout?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    function loadBattery() {
+      if ('getBattery' in navigator) {
+        navigator.getBattery().then(b => {
+          const update = () => document.getElementById('battery-text').textContent = `Battery: ${Math.round(b.level * 100)}%${b.charging ? ' ⚡' : ''}`;
+          update(); b.addEventListener('levelchange', update); b.addEventListener('chargingchange', update);
+        });
+      }
+    }
+
+    function renderAll() {
+      updateClock();
+      updateCountdown();
+      updatePomoDisplay();
+      renderTestMarks();
+      renderStudyChart();
+      renderCalendar();
+      renderTodos();
+      initDragAndDrop();
+      loadBattery();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadState);
+  </script>
+</body>
+</html>
